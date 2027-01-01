@@ -1,0 +1,34 @@
+// Tabs (js/modules/tabs.js). Without JS the tab bar is hidden and every panel shows.
+.tab-list
+  display: inline-flex
+  flex-wrap: wrap
+  gap: 0.25rem
+  margin-block-end: var(--space-l)
+  padding: 0.25rem
+  border: 1px solid var(--c-line)
+  border-radius: var(--radius-m)
+  background: var(--c-paper)
+
+  .no-js &
+    display: none
+
+.tab
+  padding: 0.5em 1.1em
+  border: 0
+  border-radius: calc(var(--radius-m) - 0.25rem)
+  background: transparent
+  color: var(--c-ink-soft)
+  font-weight: 600
+
+  &:hover
+    color: var(--c-ink)
+
+  &[aria-selected="true"]
+    background: var(--c-ink)
+    color: var(--c-paper)
+
+.no-js .tab-panel[hidden]
+  display: block !important
+
+.no-js .tab-panel + .tab-panel
+  margin-block-start: var(--space-l)

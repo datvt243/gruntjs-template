@@ -1,0 +1,154 @@
+// Invoice document. It stays light in dark mode, like paper would.
+// The canary and pink carbon copies peek out underneath (.invoice-stack isolates their z-index).
+.invoice-stack
+  isolation: isolate
+  padding: 0 1.4rem 1.2rem 0
+  rotate: -1.5deg
+
+.invoice
+  position: relative
+  padding: clamp(1.25rem, 0.9rem + 1.5vw, 2rem)
+  border-radius: var(--radius-s)
+  background: #fff
+  color: #1a1f36
+  box-shadow: var(--shadow-paper)
+  font-size: 0.9375rem
+  color-scheme: light
+  container-type: inline-size
+
+  &::before,
+  &::after
+    position: absolute
+    inset: 0
+    border-radius: inherit
+    content: ""
+
+  &::before
+    z-index: -1
+    background: var(--c-canary)
+    rotate: 2.5deg
+    translate: 0.7rem 0.5rem
+
+  &::after
+    z-index: -2
+    background: var(--c-pink)
+    rotate: 5deg
+    translate: 1.3rem 1rem
+
+.invoice-head
+  display: flex
+  align-items: baseline
+  justify-content: space-between
+  padding-block-end: var(--space-s)
+  border-block-end: 2px solid currentcolor
+
+.invoice-kind
+  font-size: 1.75rem
+  font-weight: 800
+  letter-spacing: -0.03em
+
+.invoice-number
+  color: #4d5470
+  font-variant-numeric: tabular-nums
+  font-weight: 600
+
+.invoice-parties
+  display: grid
+  grid-template-columns: 1fr 1fr
+  gap: var(--space-s) var(--space-m)
+  padding-block: var(--space-m)
+
+  dt
+    color: #4d5470
+    font-size: 0.8125rem
+
+  dd
+    font-weight: 600
+
+.invoice-items
+  inline-size: 100%
+  border-collapse: collapse
+  font-variant-numeric: tabular-nums
+
+  th,
+  td
+    padding-block: 0.55rem
+    text-align: start
+
+  :is(th, td):not(:first-child)
+    padding-inline-start: var(--space-xs)
+    text-align: end
+    white-space: nowrap
+
+  thead th
+    border-block-end: 1px solid #d3d9e4
+    color: #4d5470
+    font-size: 0.8125rem
+    font-weight: 600
+
+  tbody td
+    border-block-end: 1px solid #e6eaf1
+
+  tfoot th
+    color: #4d5470
+    font-weight: 500
+    text-align: end
+
+.invoice-total
+  th,
+  td
+    padding-block-start: 0.9rem
+    font-size: 1.25rem
+    font-weight: 800
+
+  th
+    color: #1a1f36
+
+// The one animated moment on the page: the stamp lands once after load.
+.invoice-stamp
+  position: absolute
+  // Sits in the empty space beside the totals so no figures are covered.
+  inset-block-end: 9%
+  inset-inline-start: 7%
+  display: grid
+  justify-items: center
+  padding: 0.3rem 0.9rem 0.45rem
+  border: 4px double var(--c-stamp)
+  border-radius: 8px
+  color: var(--c-stamp)
+  font-size: 2.25rem
+  font-weight: 900
+  letter-spacing: 0.08em
+  line-height: 1
+  text-transform: uppercase
+  opacity: 0.88
+  rotate: -14deg
+  mix-blend-mode: multiply
+  animation: stamp 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.8s both
+
+  // Narrow invoices have no empty space beside the totals, so the stamp drops below them.
+  @container (width < 26rem)
+    position: relative
+    inset: auto
+    inline-size: fit-content
+    margin: var(--space-s) 0 0 auto
+    font-size: 1.75rem
+
+  small
+    margin-block-start: 0.25rem
+    font-size: 0.75rem
+    font-weight: 700
+    letter-spacing: 0.04em
+
+@keyframes stamp
+  0%
+    opacity: 0
+    scale: 1.8
+
+  60%
+    opacity: 0.88
+    scale: 0.94
+
+  100%
+    opacity: 0.88
+    scale: 1

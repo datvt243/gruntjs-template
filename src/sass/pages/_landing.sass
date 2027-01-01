@@ -1,0 +1,103 @@
+// Landing page (index.pug)
+.hero
+  padding-block: var(--space-l) var(--space-xl)
+  overflow-x: clip
+
+.hero-inner
+  display: grid
+  align-items: center
+  gap: var(--space-xl)
+
+  @media (width >= 60em)
+    grid-template-columns: 1.15fr 1fr
+    gap: var(--space-l)
+
+.hero-title
+  max-inline-size: 11ch
+  font-size: var(--text-display)
+  letter-spacing: -0.04em
+  line-height: 0.98
+
+.hero-lead
+  max-inline-size: 46ch
+  margin-block-start: var(--space-m)
+  color: var(--c-ink-soft)
+  font-size: var(--text-lg)
+
+.hero-actions
+  display: flex
+  flex-wrap: wrap
+  gap: var(--space-s)
+  margin-block-start: var(--space-l)
+
+.hero-note
+  margin-block-start: var(--space-s)
+  color: var(--c-ink-soft)
+  font-size: var(--text-sm)
+
+.hero-visual
+  justify-self: center
+  inline-size: 100%
+  max-inline-size: 34rem
+
+// How it works: a real sequence, so the steps are numbered.
+.steps
+  display: grid
+  gap: var(--space-l)
+  padding: 0
+  list-style: none
+  counter-reset: step
+
+  @media (width >= 56em)
+    grid-template-columns: repeat(3, 1fr)
+
+.step
+  padding-block-start: var(--space-m)
+  border-block-start: 2px solid var(--c-ink)
+  counter-increment: step
+
+  &::before
+    display: block
+    margin-block-end: var(--space-s)
+    color: var(--c-pen)
+    content: counter(step)
+    font-size: var(--text-3xl)
+    font-variant-numeric: tabular-nums
+    font-weight: 800
+    line-height: 1
+
+  h3
+    margin-block-end: var(--space-xs)
+
+  p
+    max-inline-size: 38ch
+    color: var(--c-ink-soft)
+
+.faq
+  display: grid
+  gap: var(--space-l)
+
+  @media (width >= 56em)
+    grid-template-columns: 1fr 2fr
+    align-items: start
+
+  .section-head
+    margin: 0
+
+// Closing call to action on the canary "yellow copy" colour; stays light in dark mode.
+.cta
+  padding-block: var(--space-xl)
+  background: var(--c-canary)
+  color: var(--c-on-canary)
+  color-scheme: light
+
+.cta-inner
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  justify-content: space-between
+  gap: var(--space-m)
+
+  p
+    margin-block-start: var(--space-xs)
+    font-size: var(--text-lg)

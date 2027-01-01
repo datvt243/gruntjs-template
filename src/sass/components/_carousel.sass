@@ -1,0 +1,70 @@
+// Carousel on CSS scroll-snap; js/modules/carousel.js only wires the buttons.
+.carousel
+  display: grid
+  gap: var(--space-m)
+
+.carousel-track
+  display: grid
+  grid-auto-columns: min(85%, 24rem)
+  grid-auto-flow: column
+  gap: var(--space-m)
+  padding: 0 0 var(--space-xs)
+  overflow-x: auto
+  overscroll-behavior-x: contain
+  list-style: none
+  scroll-snap-type: x mandatory
+  scrollbar-width: thin
+
+  @media (prefers-reduced-motion: no-preference)
+    scroll-behavior: smooth
+
+.carousel-slide
+  display: grid
+  scroll-snap-align: start
+
+.carousel-controls
+  display: flex
+  justify-content: end
+  gap: var(--space-xs)
+
+  .no-js &
+    display: none
+
+.quote
+  display: flex
+  flex-direction: column
+  justify-content: space-between
+  gap: var(--space-m)
+  padding: var(--space-m)
+  border: 1px solid var(--c-line)
+  border-radius: var(--radius-m)
+  background: var(--c-canvas)
+
+  blockquote p
+    font-size: var(--text-lg)
+    line-height: 1.45
+
+.quote-author
+  display: flex
+  align-items: center
+  gap: var(--space-s)
+
+  strong
+    display: block
+
+.quote-role
+  display: block
+  color: var(--c-ink-soft)
+  font-size: var(--text-sm)
+
+.avatar
+  display: grid
+  flex: none
+  place-items: center
+  inline-size: 2.75rem
+  block-size: 2.75rem
+  border-radius: 50%
+  background: var(--c-canary)
+  color: var(--c-on-canary)
+  font-size: var(--text-sm)
+  font-weight: 800

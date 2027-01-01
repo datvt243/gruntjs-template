@@ -1,17 +1,129 @@
 extends _layouts/default
 
 block vars
-  - var title       = 'Top'
-  - var description = ''
-  - var keywords    = ''
-  - var pageID      = 'top'
-block container
+  - var title       = 'DatVT: invoices that get paid on time'
+  - var description = 'DatVT turns your hours and expenses into a clean invoice, sends it, and follows up until the client pays.'
+  - var pageID      = 'home'
 
-  // ./ Section Top
-  section.section-top
+block content
+  -
+    var invoice = {
+      number: '#0142',
+      from: 'Mai Tran Studio',
+      to: 'Harbor & Pine Co.',
+      issued: '2 Mar 2027',
+      due: '16 Mar 2027',
+      paid: '9 Mar 2027',
+      taxRate: 10,
+      items: [
+        { name: 'Brand workshop', qty: '1 day', amount: 1200 },
+        { name: 'Logo refinement', qty: '6 h', amount: 510 },
+        { name: 'Stationery layout', qty: '4 h', amount: 340 }
+      ]
+    }
+
+    var steps = [
+      { title: 'Log the work', text: 'Run a timer while you work or add hours afterwards. Snap receipts for expenses from your phone.' },
+      { title: 'Send the invoice', text: 'DatVT fills in your rates, tax and payment details. Check it over, then send it by email or share a link.' },
+      { title: 'Get paid', text: 'Clients pay by card or bank transfer. If a due date passes, DatVT sends a polite reminder for you.' }
+    ]
+
+    var features = [
+      { name: 'Time tracking', desc: 'Start a timer from any device, or enter hours by hand.', pro: false },
+      { name: 'Automatic reminders', desc: 'Friendly emails before and after the due date, in your name.', pro: false },
+      { name: 'Expense receipts', desc: 'Take a photo and DatVT reads the amount, date and shop.', pro: false },
+      { name: 'Recurring invoices', desc: 'Bill retainer clients every week or month without lifting a finger.', pro: true },
+      { name: 'Multi-currency', desc: 'Invoice in 30+ currencies and see every total in your own.', pro: true },
+      { name: 'Tax reports', desc: 'Quarterly summaries your accountant can use as they are.', pro: true }
+    ]
+
+    var plans = [
+      { name: 'Free', summary: 'For getting started or the odd side project.', price: { monthly: 0, yearly: 0 }, features: ['3 invoices a month', 'Time tracking', 'Automatic reminders'], cta: 'Start free' },
+      { name: 'Pro', summary: 'For full-time freelancers with regular clients.', price: { monthly: 12, yearly: 120 }, features: ['Unlimited invoices', 'Recurring invoices', 'Multi-currency', 'Tax reports'], cta: 'Start Pro trial', featured: true },
+      { name: 'Team', summary: 'For small studios that share clients.', price: { monthly: 29, yearly: 290 }, features: ['Everything in Pro', 'Up to 5 people', 'Shared clients and rates', 'Roles and approvals'], cta: 'Start Team trial' }
+    ]
+
+    var quotes = [
+      { text: '“I used to lose Friday afternoons to invoices. Now it takes ten minutes, and the reminders do the awkward part.”', name: 'Mai Tran', role: 'Brand designer, Hanoi' },
+      { text: '“Clients in three countries, one list. The currency conversion alone replaced a spreadsheet.”', name: 'Daniel Okafor', role: 'Software consultant, Lagos' },
+      { text: '“The receipt scanner is the feature I didn’t know I needed. My accountant stopped chasing me in April.”', name: 'Sofia Marín', role: 'Photographer, Valencia' },
+      { text: '“Retainer invoices go out on the 1st without me touching anything.”', name: 'Kenji Watanabe', role: 'Copywriter, Osaka' },
+      { text: '“Setup took one coffee. I sent my first invoice the same morning.”', name: 'Priya Nair', role: 'Illustrator, Bengaluru' }
+    ]
+
+    var faqs = [
+      { q: 'Is it really free to start?', a: 'Yes. The Free plan lets you send three invoices a month for as long as you like. Upgrade only when you need more.' },
+      { q: 'How do my clients pay?', a: 'By card, Apple Pay, Google Pay or bank transfer, straight from the invoice link. They don’t need an account.' },
+      { q: 'Does DatVT take a cut of payments?', a: 'No. You only pay the payment provider’s standard fee, which DatVT shows before you send.' },
+      { q: 'Can I use my own branding?', a: 'Yes, on every plan: add your logo and colours, and send from your own email address.' },
+      { q: 'Can I take my data with me?', a: 'Download any invoice as a PDF and all your records as CSV, whenever you want.' }
+    ]
+
+  section.hero
+    .container.hero-inner
+      .hero-copy
+        h1.hero-title Invoices that get paid on time.
+        p.hero-lead DatVT turns your hours and expenses into a clean invoice, sends it, and follows up until the client pays. Built for freelancers who would rather do the work than chase it.
+        .hero-actions
+          button.button.is-large(type="button" data-dialog="signup") Start free trial
+          a.button.is-large.is-secondary(href="#how-it-works") See how it works
+        p.hero-note Free for your first three invoices. No card needed.
+      .hero-visual
+        +invoice(invoice)
+
+  section.section#how-it-works(aria-labelledby="how-title")
     .container
-      .section-header
-        +heading_primary('Lorem ipsum dolor sit amet.', 'h2')
-      .section-content
-        .text-wrapper
-          p Lorem ipsum dolor sit amet consectetur, adipisicing elit. Reiciendis dolorum ipsam sapiente amet debitis consectetur inventore, omnis quos consequatur ut fugiat eum eaque, neque architecto atque non. Nisi, molestiae accusamus.
+      .section-head
+        h2#how-title From hours to paid in three steps
+      ol.steps
+        each step in steps
+          li.step
+            h3= step.title
+            p= step.text
+
+  section.section.is-paper#features(aria-labelledby="features-title")
+    .container
+      .section-head
+        h2#features-title What’s included
+        p Every plan covers the basics of getting paid. Pro adds the tools for steady, repeat work.
+      ul.line-items
+        each feature in features
+          li.line-item
+            h3.line-item-name= feature.name
+            p.line-item-desc= feature.desc
+            p.line-item-plan(class=feature.pro ? 'is-pro' : '')= feature.pro ? 'Pro and Team' : 'All plans'
+
+  section.section#pricing(aria-labelledby="pricing-title")
+    .container
+      .section-head
+        h2#pricing-title Pricing
+        p Start free. Upgrade when you send more than three invoices a month.
+      .tabs(data-tabs)
+        +tab-list('pricing', ['Monthly', 'Yearly, 2 months free'], 'Billing period')
+        each period, i in ['monthly', 'yearly']
+          +tab-panel('pricing', i)
+            .plans
+              each plan in plans
+                +plan(plan, period)
+
+  section.section.is-paper#stories(aria-labelledby="stories-title")
+    .container
+      .section-head
+        h2#stories-title Freelancers who stopped chasing payments
+      +carousel('Customer stories')
+        each quote in quotes
+          +quote(quote)
+
+  section.section#faq(aria-labelledby="faq-title")
+    .container.faq
+      .section-head
+        h2#faq-title Questions
+        p Something else? Email hello@datvt.example and a person will answer.
+      +accordion('faq', faqs)
+
+  section.cta(aria-labelledby="cta-title")
+    .container.cta-inner
+      div
+        h2#cta-title Send your next invoice with DatVT.
+        p Your first three invoices are free. No card needed.
+      button.button.is-large(type="button" data-dialog="signup") Start free trial

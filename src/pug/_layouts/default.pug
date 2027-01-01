@@ -1,37 +1,39 @@
-include ../_mixins/_all
-
-//- `path` (link back to the site root) is computed per page by the Gruntfile; do not set it here.
+//- Set per page. `path` and `nav` come from the Gruntfile.
 block vars
-  - var title       = ''
+  - var title       = 'DatVT'
   - var description = ''
-  - var keywords    = ''
   - var pageID      = ''
 
 doctype html
-html.no-js(lang="ja")
+//- Mixins are included after the doctype so Pug renders HTML5 (boolean attributes, no self-closing tags).
+include ../_mixins/_all
+html.no-js(lang="en")
   head
     meta(charset="utf-8")
-    meta(name="viewport", content="width=device-width, initial-scale=1, shrink-to-fit=no", id="viewport")
-    meta(name="format-detection", content="telephone=no")
-    if description
-      meta(name="description", content=description)
-    if keywords
-      meta(name="keywords", content=keywords)
+    meta(name="viewport" content="width=device-width, initial-scale=1")
     title= title
-    link(rel="preconnect", href="https://fonts.googleapis.com")
-    link(rel="preconnect", href="https://fonts.gstatic.com", crossorigin)
-    link(rel="stylesheet", href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700&display=swap")
-    link(rel="stylesheet", href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap-grid.min.css")
-    //- Pages add their own stylesheets with `block append styles`.
+    if description
+      meta(name="description" content=description)
+      meta(property="og:description" content=description)
+    meta(property="og:title" content=title)
+    meta(property="og:type" content="website")
+    meta(name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)")
+    meta(name="theme-color" content="#141827" media="(prefers-color-scheme: dark)")
+    link(rel="icon" href=`${path}/img/favicon.svg` type="image/svg+xml")
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap")
+    link(rel="stylesheet" href=`${path}/css/styles.css`)
     block styles
-    link(rel="stylesheet", href=path + "/css/styles.css")
-  body
-    .body-container
-      include ../_parts/header
-      main.main-container
-        block container
-      include ../_parts/footer
-    script(src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js")
-    //- Pages add libraries (e.g. Slick) with `block append scripts`; they load before scripts.js.
+    //- Swap the class before first paint so JS-only styles don't flash.
+    script.
+      document.documentElement.classList.replace('no-js', 'js');
+    script(type="module" src=`${path}/js/main.js`)
     block scripts
-    script(src=path + "/js/scripts.js")
+  body
+    a.skip-link(href="#main") Skip to content
+    include ../_parts/header
+    main#main
+      block content
+    include ../_parts/footer
+    include ../_parts/signup

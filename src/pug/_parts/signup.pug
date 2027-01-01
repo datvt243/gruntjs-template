@@ -1,0 +1,17 @@
+//- Sign-up dialog shared by every "Start free trial" button (data-dialog="signup").
++dialog('signup', 'Start your free trial')
+  p.dialog-lead Free for your first three invoices. No card needed.
+  form.form(data-demo-form)
+    +field('signup-name', 'Your name', 'text', { name: 'name', attrs: { autocomplete: 'name', required: true } })
+    +field('signup-email', 'Email', 'email', { name: 'email', hint: 'We’ll send a link to confirm it.', attrs: { autocomplete: 'email', required: true } })
+    +field('signup-trade', 'What do you do?', 'select', { name: 'trade', choices: [{ value: '', label: 'Choose one' }, { value: 'design', label: 'Design' }, { value: 'development', label: 'Development' }, { value: 'writing', label: 'Writing' }, { value: 'photography', label: 'Photography' }, { value: 'other', label: 'Something else' }] })
+    label.check
+      input(type="checkbox" name="updates")
+      span Email me product news, about once a month
+    .dialog-actions
+      button.button(type="submit") Create account
+  .form-success(hidden tabindex="-1" role="status")
+    p.form-success-title Account created.
+    p Check your email to confirm it, then send your first invoice.
+    form.dialog-actions(method="dialog")
+      button.button(type="submit") Done

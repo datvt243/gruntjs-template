@@ -1,0 +1,63 @@
+.button
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  gap: 0.5em
+  min-block-size: 2.75rem
+  padding: 0.6em 1.25em
+  border: 2px solid var(--c-pen)
+  border-radius: var(--radius-pill)
+  background: var(--c-pen)
+  color: var(--c-on-pen)
+  font-weight: 700
+  line-height: 1.2
+  text-decoration: none
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s
+
+  &:hover
+    border-color: var(--c-pen-hover)
+    background: var(--c-pen-hover)
+    color: var(--c-on-pen)
+
+  &.is-secondary
+    background: transparent
+    color: var(--c-pen)
+
+    &:hover
+      background: color-mix(in srgb, var(--c-pen) 10%, transparent)
+      color: var(--c-pen-hover)
+
+  &.is-large
+    min-block-size: 3.25rem
+    padding-inline: 1.6em
+    font-size: 1.125rem
+
+  &.is-small
+    min-block-size: 2.25rem
+    padding: 0.35em 1em
+    font-size: var(--text-sm)
+
+.icon-button
+  display: inline-grid
+  place-items: center
+  inline-size: 2.75rem
+  block-size: 2.75rem
+  padding: 0
+  border: 1px solid var(--c-line)
+  border-radius: var(--radius-pill)
+  background: var(--c-paper)
+  color: var(--c-ink)
+
+  &:hover:not(:disabled)
+    border-color: var(--c-pen)
+    color: var(--c-pen)
+
+  &:disabled
+    cursor: default
+    opacity: 0.4
+
+.button-row
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: var(--space-s)

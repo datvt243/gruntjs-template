@@ -1,0 +1,101 @@
+extends _layouts/default
+
+block vars
+  - var title       = 'Components | DatVT'
+  - var description = 'The building blocks of the DatVT landing page: Pug mixins with matching Sass partials and small JS modules.'
+  - var pageID      = 'components'
+
+//- One demo block: name, what it is, where it lives, then the live component.
+mixin demo(id, name, note, mixinName)
+  section.demo(aria-labelledby=`${id}-title`)
+    .demo-info
+      h2(id=`${id}-title`)= name
+      p= note
+      if mixinName
+        p
+          code= mixinName
+    .demo-stage
+      block
+
+block content
+  -
+    var faqs = [
+      { q: 'Built on <details>', a: 'Opening and closing needs no JavaScript. Items that share a name attribute close each other.' },
+      { q: 'Keyboard friendly', a: 'Each summary is focusable and toggles with Enter or Space.' },
+      { q: 'Animated where supported', a: 'Browsers that support ::details-content animate the height; others open instantly.' }
+    ]
+    var quotes = [
+      { text: '“Slides are plain list items, so they can hold anything.”', name: 'Ada Brooks', role: 'Example one' },
+      { text: '“Swipe on touch, scroll with a trackpad, or use the buttons.”', name: 'Leo Park', role: 'Example two' },
+      { text: '“Scroll snapping keeps each slide aligned.”', name: 'Nia Evans', role: 'Example three' },
+      { text: '“With reduced motion on, scrolling jumps instead of gliding.”', name: 'Omar Haddad', role: 'Example four' }
+    ]
+    var sample = {
+      number: '#0007', from: 'Your Studio', to: 'Client Ltd.', issued: '1 Apr 2027', due: '15 Apr 2027', taxRate: 8,
+      items: [{ name: 'Design sprint', qty: '3 days', amount: 3000 }, { name: 'Prototype', qty: '10 h', amount: 900 }]
+    }
+
+  section.page-intro
+    .container
+      h1 Components
+      p The pieces the landing page is built from. Each one is a Pug mixin with a matching Sass partial; the interactive ones add a small JavaScript module and still work, in a simpler form, without it.
+
+  .container
+    +demo('buttons', 'Buttons', 'One primary action per view, secondary actions beside it. Sizes follow the surrounding text.', '.button, .is-secondary, .is-large, .is-small')
+      .button-row
+        button.button(type="button") Primary
+        button.button.is-secondary(type="button") Secondary
+        button.button.is-small(type="button") Small
+        button.button.is-large(type="button") Large
+        button.icon-button(type="button" aria-label="Next")
+          +icon('arrow-right')
+
+    +demo('tabs', 'Tabs', 'Arrow keys move between tabs, Home and End jump to the first and last.', '+tab-list / +tab-panel')
+      .tabs(data-tabs)
+        +tab-list('demo', ['Overview', 'Details', 'History'], 'Demo tabs')
+        +tab-panel('demo', 0)
+          p The first panel is shown by default.
+        +tab-panel('demo', 1)
+          p Panels are hidden with the hidden attribute, so screen readers skip them too.
+        +tab-panel('demo', 2)
+          p Without JavaScript, all three panels show one after another.
+
+    +demo('accordion', 'Accordion', 'Native disclosure widgets. Only one item in this group opens at a time.', '+accordion(name, items)')
+      +accordion('demo-accordion', faqs)
+
+    +demo('dialog', 'Dialog', 'A modal on the native dialog element: focus moves inside, Esc closes it, and the page behind is inert.', '+dialog(id, title)')
+      .button-row
+        button.button(type="button" data-dialog="signup") Open the sign-up dialog
+        button.button.is-secondary(type="button" data-dialog="demo-dialog") Open a plain dialog
+      +dialog('demo-dialog', 'A plain dialog')
+        p Put any content here. Close it with the button, the Esc key or a click outside.
+        form.dialog-actions(method="dialog")
+          button.button(type="submit") Close
+
+    +demo('carousel', 'Carousel', 'Scroll snapping does the work; the buttons turn off at each end.', '+carousel(label) / +quote(q)')
+      +carousel('Example slides')
+        each quote in quotes
+          +quote(quote)
+
+    +demo('form', 'Form', 'Fields are marked invalid only after someone has interacted with them (:user-invalid).', '+field(id, label, type, options)')
+      form.form(data-demo-form)
+        +field('demo-name', 'Full name', 'text', { attrs: { autocomplete: 'name', required: true } })
+        +field('demo-email', 'Email', 'email', { hint: 'We only use it to reply.', attrs: { autocomplete: 'email', required: true } })
+        +field('demo-phone', 'Phone (optional)', 'tel', { attrs: { autocomplete: 'tel' } })
+        +field('demo-message', 'Message', 'textarea', { attrs: { required: true } })
+        fieldset.field
+          legend Preferred reply
+          label.check
+            input(type="radio" name="reply" value="email" checked)
+            span Email
+          label.check
+            input(type="radio" name="reply" value="phone")
+            span Phone call
+        .button-row
+          button.button(type="submit") Send message
+      .form-success(hidden tabindex="-1" role="status")
+        p.form-success-title Message sent.
+        p This is a demo, so nothing was sent anywhere.
+
+    +demo('invoice', 'Invoice', 'A real table with tabular figures; subtotal, tax and total are calculated in the mixin. Add paid to show the stamp.', '+invoice(inv)')
+      +invoice(sample)

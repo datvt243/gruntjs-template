@@ -1,0 +1,46 @@
+// Design tokens as CSS custom properties.
+// light-dark(): first value for light mode, second for dark mode (follows the OS setting).
+:root
+  color-scheme: light dark
+  accent-color: var(--c-pen)
+
+  // Colour: taken from a carbon-copy invoice book, with ballpoint-blue ink.
+  --c-ink: light-dark(#1a1f36, #e7eaf3)
+  --c-ink-soft: light-dark(#4d5470, #a9b0c6)
+  --c-canvas: light-dark(#eef1f6, #141827)
+  --c-paper: light-dark(#fff, #1e2333)
+  --c-line: light-dark(#d3d9e4, #343c55)
+  --c-field: light-dark(#868da5, #6f7893)
+  --c-pen: light-dark(#2b3fb3, #93a3ff)
+  --c-pen-hover: light-dark(#1f2f8f, #b6c0ff)
+  --c-on-pen: light-dark(#fff, #10142a)
+  --c-canary: #f4db5e
+  --c-pink: #f5c6cf
+  --c-on-canary: #1a1f36
+  --c-backdrop: rgb(20 24 39 / 55%)
+  --c-stamp: light-dark(#c93a2e, #ff7a6b)
+
+  // Type: one family; sizes on a major-third scale, display sizes fluid.
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif
+  --font-mono: ui-monospace, "SF Mono", menlo, consolas, monospace
+  --text-sm: 0.875rem
+  --text-base: 1.0625rem
+  --text-lg: 1.25rem
+  --text-xl: clamp(1.375rem, 1.2rem + 0.75vw, 1.625rem)
+  --text-2xl: clamp(1.75rem, 1.3rem + 2vw, 2.5rem)
+  --text-3xl: clamp(2.25rem, 1.6rem + 3vw, 3.5rem)
+  --text-display: clamp(2.75rem, 1.5rem + 5.5vw, 5.25rem)
+
+  // Space and shape
+  --space-xs: 0.5rem
+  --space-s: 1rem
+  --space-m: 1.5rem
+  --space-l: clamp(2rem, 1.5rem + 2vw, 3rem)
+  --space-xl: clamp(4rem, 3rem + 4vw, 7rem)
+  --radius-s: 4px
+  --radius-m: 12px
+  --radius-pill: 999px
+  --container: 74rem
+  --measure: 62ch
+  --header-h: 4.25rem
+  --shadow-paper: 0 1px 2px rgb(26 31 54 / 8%), 0 18px 40px -16px rgb(26 31 54 / 30%)

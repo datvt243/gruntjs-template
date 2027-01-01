@@ -1,0 +1,40 @@
+// Feature list set like invoice lines: name, dotted leader, then which plans include it.
+.line-items
+  padding: 0
+  border-block-start: 2px solid var(--c-ink)
+  list-style: none
+
+.line-item
+  display: grid
+  grid-template-columns: 1fr auto
+  align-items: baseline
+  column-gap: var(--space-s)
+  padding-block: var(--space-m)
+  border-block-end: 1px solid var(--c-line)
+
+.line-item-name
+  display: flex
+  align-items: baseline
+  gap: var(--space-s)
+  grid-area: 1 / 1
+
+  &::after
+    flex: 1
+    min-inline-size: 1rem
+    border-block-end: 2px dotted var(--c-field)
+    content: ""
+
+.line-item-plan
+  grid-area: 1 / 2
+  color: var(--c-ink-soft)
+  font-weight: 600
+  white-space: nowrap
+
+  &.is-pro
+    color: var(--c-pen)
+
+.line-item-desc
+  grid-area: 2 / 1
+  max-inline-size: 56ch
+  margin-block-start: 0.25rem
+  color: var(--c-ink-soft)

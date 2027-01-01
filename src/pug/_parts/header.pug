@@ -1,10 +1,18 @@
-header.header-container.header-fixed(class=pageID=='top' ? 'header-top' : '')
-  .container
-    .row.align-items-center.justify-content-between
-      .col-auto
-        #{pageID == 'top' ? 'h1' : 'div' }
-          a.trans.logo(href=path+'/')
-            img(src=path + "/img/common/logo.svg" alt="LOGO" width="150" height="40")
-      .col
-        include navigation
+//- Hash links (#pricing) point at sections of the home page; on other pages they link back to it.
+mixin nav-links
+  ul
+    each item in nav
+      - var isHash = item.href.startsWith('#')
+      - var href = isHash ? (pageID === 'home' ? item.href : `${path}/${item.href}`) : path + item.href
+      li
+        a(href=href aria-current=(item.href === `/${pageID}.html` ? 'page' : false))= item.label
 
+header.site-header
+  .container.site-header-inner
+    +wordmark
+    button.icon-button.nav-toggle(type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu")
+      +icon('menu')
+      +icon('close')
+    nav.site-nav#site-nav(aria-label="Main")
+      +nav-links
+      button.button.is-small(type="button" data-dialog="signup") Start free trial
