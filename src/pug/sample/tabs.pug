@@ -1,0 +1,19 @@
+extends ../_layouts/default
+
+block vars
+  - var title       = 'Tabs'
+  - var description = ''
+  - var keywords    = ''
+  - var pageID      = 'page'
+block container
+
+  +keyvisual('Tabs')
+
+  // ./ Section
+  section.section-parts
+    .wrapper
+      .section-header
+        +heading_primary('Tabs wrapper')
+      .section-content
+        each prefix in ['tabs-a', 'tabs-b']
+          +tabs(prefix, [1, 2, 3].map(function (n) { return { label: 'Tab 0' + n, title: 'Tab0' + n + ' Lorem ipsum dolor sit amet consectetur adipisicing elit.' }; }))

@@ -1,0 +1,37 @@
+include ../_mixins/_all
+
+//- `path` (link back to the site root) is computed per page by the Gruntfile; do not set it here.
+block vars
+  - var title       = ''
+  - var description = ''
+  - var keywords    = ''
+  - var pageID      = ''
+
+doctype html
+html.no-js(lang="ja")
+  head
+    meta(charset="utf-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1, shrink-to-fit=no", id="viewport")
+    meta(name="format-detection", content="telephone=no")
+    if description
+      meta(name="description", content=description)
+    if keywords
+      meta(name="keywords", content=keywords)
+    title= title
+    link(rel="preconnect", href="https://fonts.googleapis.com")
+    link(rel="preconnect", href="https://fonts.gstatic.com", crossorigin)
+    link(rel="stylesheet", href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700&display=swap")
+    link(rel="stylesheet", href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap-grid.min.css")
+    //- Pages add their own stylesheets with `block append styles`.
+    block styles
+    link(rel="stylesheet", href=path + "/css/styles.css")
+  body
+    .body-container
+      include ../_parts/header
+      main.main-container
+        block container
+      include ../_parts/footer
+    script(src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js")
+    //- Pages add libraries (e.g. Slick) with `block append scripts`; they load before scripts.js.
+    block scripts
+    script(src=path + "/js/scripts.js")

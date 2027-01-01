@@ -1,0 +1,94 @@
+//- NOTE: mixins that print `text`/`heading` with `!=` do NOT escape HTML on purpose (so callers can pass <br>, <span>…).
+//- Only pass trusted, hand-written strings to them — never user or external data.
+
+//- -----------
+  - Lorem (placeholder paragraphs)
+
+mixin lorem(count = 1)
+  each _ in Array(count)
+    p Lorem ipsum dolor sit amet consectetur adipisicing elit. Placeat illum, cum doloremque id possimus perspiciatis, nulla fugit pariatur eaque at quibusdam. Distinctio ut unde inventore, dolores delectus iste facere aperiam!
+
+//- -----------
+  - Breadcrumb
+  - items: [{ name, link }], the last item (current page) has no link.
+
+mixin breadcrumb(items)
+  .breadcrumb-container
+    .container
+      ul.breadcrumb-list
+        each item in items
+          li.item
+            if item.link
+              a.breadcrumb-link(href=item.link)= item.name
+            else
+              span.breadcrumb-link(aria-current="page")= item.name
+
+//- -----------
+  - Keyvisual
+
+mixin keyvisual(heading)
+  // ./ Keyvisual
+  .keyvisual
+    .container
+      h1.keyvisual-heading!= heading
+
+//- -----------
+  - Heading
+
+mixin heading_primary(text, heading = 'h2', classname = '')
+  #{heading}.heading-primary(class=classname)!= text
+
+mixin heading_secondary(text, heading = 'h2', classname = '')
+  #{heading}.heading-secondary(class=classname)!= text
+
+//- -----------
+  - Accordion
+
+mixin accordion(number = '000')
+  .accordion.js-accordion
+    h2.accordion-heading.is-toggle Accordion #{number} Lorem ipsum dolor sit amet.
+    .accordion-content
+      +lorem(3)
+
+//- -----------
+  - Card
+
+mixin card(img, alt = '')
+  .card
+    .card-figure
+      figure.figure
+        img(src=img alt=alt)
+    .card-content
+      h3.card-heading Lorem ipsum, dolor sit amet consectetur adipisicing elit.
+      .card-desc
+        +lorem
+
+//- -----------
+  - Tabs
+  - prefix: unique per page, panel ids become `${prefix}-1`, `${prefix}-2`, …
+  - items: [{ label, title }]
+
+mixin tabs(prefix, items)
+  .tabs-wrapper.js-tabs
+    ul.tabs-link
+      each item, i in items
+        li(data-tab=`${prefix}-${i + 1}` class=i === 0 ? 'is-current' : '')
+          span.item= item.label
+    .tabs-body
+      each item, i in items
+        .tabs-content(id=`${prefix}-${i + 1}` class=i === 0 ? 'is-current' : '')
+          h3.heading-secondary= item.title
+          each _ in Array(3)
+            p Lorem ipsum dolor sit amet consectetur adipisicing elit.
+
+//- -----------
+  - Modal (content is copied into the popup by scripts.js)
+
+mixin modal(id, title)
+  .modal-wrapper(id=id)
+    .terms-wrapper
+      .modal-header
+        p.heading-secondary Lorem ipsum dolor sit amet consectetur adipisicing elit.
+      .modal-body
+        h3.heading-secondary= title
+        block

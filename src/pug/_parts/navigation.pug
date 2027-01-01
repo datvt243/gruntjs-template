@@ -1,0 +1,20 @@
+//- Menu items live in src/data/navigation.json (passed in as `nav` by the Gruntfile).
+.navbar-wrapper
+  nav.navbar-nav
+    .navbar-toggler
+      .toggler-btn
+        span
+        span
+        span
+    .navbar-collapse
+      ul.nav-main
+        each item in nav
+          li.nav-item(class=item.dropdown ? 'dropdown' : '')
+            if item.dropdown
+              button.nav-link(type="button" aria-haspopup="true")= item.label
+              .nav-dropdown
+                each sub in item.dropdown
+                  a.dropdown-item(href=path + sub.link)= sub.label
+            else
+              a.nav-link(href=path + item.link)= item.label
+      .navbar-over
