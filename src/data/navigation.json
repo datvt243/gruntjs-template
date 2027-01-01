@@ -1,0 +1,14 @@
+[
+  { "label": "Home", "link": "/" },
+  {
+    "label": "[Dropdown]",
+    "dropdown": [
+      { "label": "Modal", "link": "/sample/modal.html" },
+      { "label": "Tabs", "link": "/sample/tabs.html" },
+      { "label": "Accordion", "link": "/sample/accordion.html" }
+    ]
+  },
+  { "label": "Grid", "link": "/sample/grid.html" },
+  { "label": "Form", "link": "/sample/form.html" },
+  { "label": "Parts", "link": "/parts.html" }
+]

@@ -1,0 +1,24 @@
+extends ../_layouts/default
+
+block vars
+  - var title       = 'Equally High'
+  - var description = ''
+  - var keywords    = ''
+  - var pageID      = 'page'
+block container
+
+  +keyvisual('Equally High')
+
+  // ./ Section
+  section.section-parts
+    .wrapper
+      .section-header
+        +heading_primary('Equally High')
+      .section-content
+        //- Each number is how many paragraphs a column gets, so the heights differ.
+        each row in [[1, 2, 3, 1], [2, 3]]
+          .row.four-column
+            each count in row
+              .col
+                .equal-height
+                  +lorem(count)
