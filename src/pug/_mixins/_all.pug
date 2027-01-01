@@ -1,94 +1,174 @@
-//- NOTE: mixins that print `text`/`heading` with `!=` do NOT escape HTML on purpose (so callers can pass <br>, <span>…).
-//- Only pass trusted, hand-written strings to them — never user or external data.
+//- Shared components. Each mixin has a matching partial in src/sass/components/;
+//- interactive ones also have a module in src/js/modules/.
 
-//- -----------
-  - Lorem (placeholder paragraphs)
+- var money = function (n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2 }); };
 
-mixin lorem(count = 1)
-  each _ in Array(count)
-    p Lorem ipsum dolor sit amet consectetur adipisicing elit. Placeat illum, cum doloremque id possimus perspiciatis, nulla fugit pariatur eaque at quibusdam. Distinctio ut unde inventore, dolores delectus iste facere aperiam!
+//- Icon from the SVG sprite. Decorative: always pair it with visible text or an aria-label.
+mixin icon(name)
+  svg.icon(class=`icon-${name}` aria-hidden="true" focusable="false")
+    use(href=`${path}/img/icons.svg#${name}`)
 
-//- -----------
-  - Breadcrumb
-  - items: [{ name, link }], the last item (current page) has no link.
+mixin wordmark
+  a.wordmark(href=`${path}/`)
+    +icon('logo')
+    span DatVT
 
-mixin breadcrumb(items)
-  .breadcrumb-container
-    .container
-      ul.breadcrumb-list
-        each item in items
-          li.item
-            if item.link
-              a.breadcrumb-link(href=item.link)= item.name
-            else
-              span.breadcrumb-link(aria-current="page")= item.name
+//- -----------------------------------------------------------------------
+  Tabs (js/modules/tabs.js). Without JS every panel stays visible.
+    .tabs(data-tabs)
+      +tab-list('pricing', ['Monthly', 'Yearly'], 'Billing period')
+      +tab-panel('pricing', 0)
+        p Monthly content
+      +tab-panel('pricing', 1)
+        p Yearly content
 
-//- -----------
-  - Keyvisual
+mixin tab-list(id, labels, label)
+  .tab-list(role="tablist" aria-label=label)
+    each text, i in labels
+      button.tab(type="button" role="tab" id=`${id}-tab-${i}` aria-controls=`${id}-panel-${i}` aria-selected=String(i === 0) tabindex=(i === 0 ? 0 : -1))= text
 
-mixin keyvisual(heading)
-  // ./ Keyvisual
-  .keyvisual
-    .container
-      h1.keyvisual-heading!= heading
+mixin tab-panel(id, i)
+  .tab-panel(role="tabpanel" id=`${id}-panel-${i}` aria-labelledby=`${id}-tab-${i}` hidden=(i !== 0))
+    block
 
-//- -----------
-  - Heading
+//- -----------------------------------------------------------------------
+  Accordion on native <details>. Items sharing `name` open one at a time. No JS.
+    items: [{ q, a }]
 
-mixin heading_primary(text, heading = 'h2', classname = '')
-  #{heading}.heading-primary(class=classname)!= text
+mixin accordion(name, items)
+  .accordion
+    each item in items
+      details.accordion-item(name=name)
+        summary.accordion-summary
+          span= item.q
+          +icon('plus')
+        .accordion-body
+          p= item.a
 
-mixin heading_secondary(text, heading = 'h2', classname = '')
-  #{heading}.heading-secondary(class=classname)!= text
+//- -----------------------------------------------------------------------
+  Modal on native <dialog> (js/modules/dialog.js).
+  Any element with data-dialog="<id>" opens it; Esc, the close button or a backdrop click close it.
 
-//- -----------
-  - Accordion
+mixin dialog(id, title)
+  dialog.dialog(id=id aria-labelledby=`${id}-title`)
+    .dialog-head
+      h2.dialog-title(id=`${id}-title`)= title
+      form(method="dialog")
+        button.icon-button(type="submit" aria-label="Close")
+          +icon('close')
+    block
 
-mixin accordion(number = '000')
-  .accordion.js-accordion
-    h2.accordion-heading.is-toggle Accordion #{number} Lorem ipsum dolor sit amet.
-    .accordion-content
-      +lorem(3)
+//- -----------------------------------------------------------------------
+  Carousel on CSS scroll-snap. Swipe, scroll and arrow keys work natively;
+  js/modules/carousel.js adds the previous/next buttons. The block holds the slides (li.carousel-slide).
 
-//- -----------
-  - Card
+mixin carousel(label)
+  section.carousel(aria-roledescription="carousel" aria-label=label data-carousel)
+    ul.carousel-track(tabindex="0" aria-label=label)
+      block
+    .carousel-controls
+      button.icon-button(type="button" data-carousel-prev aria-label="Previous")
+        +icon('arrow-left')
+      button.icon-button(type="button" data-carousel-next aria-label="Next")
+        +icon('arrow-right')
 
-mixin card(img, alt = '')
-  .card
-    .card-figure
-      figure.figure
-        img(src=img alt=alt)
-    .card-content
-      h3.card-heading Lorem ipsum, dolor sit amet consectetur adipisicing elit.
-      .card-desc
-        +lorem
+//- q: { text, name, role }
+mixin quote(q)
+  li.carousel-slide
+    figure.quote
+      blockquote
+        p= q.text
+      figcaption.quote-author
+        span.avatar(aria-hidden="true")= q.name.split(' ').map(function (word) { return word[0]; }).join('')
+        span
+          strong= q.name
+          span.quote-role= q.role
 
-//- -----------
-  - Tabs
-  - prefix: unique per page, panel ids become `${prefix}-1`, `${prefix}-2`, …
-  - items: [{ label, title }]
+//- -----------------------------------------------------------------------
+  Invoice document. Totals are calculated from the line items.
+    inv: { number, from, to, issued, due, paid, taxRate, items: [{ name, qty, amount }] }
 
-mixin tabs(prefix, items)
-  .tabs-wrapper.js-tabs
-    ul.tabs-link
-      each item, i in items
-        li(data-tab=`${prefix}-${i + 1}` class=i === 0 ? 'is-current' : '')
-          span.item= item.label
-    .tabs-body
-      each item, i in items
-        .tabs-content(id=`${prefix}-${i + 1}` class=i === 0 ? 'is-current' : '')
-          h3.heading-secondary= item.title
-          each _ in Array(3)
-            p Lorem ipsum dolor sit amet consectetur adipisicing elit.
+mixin invoice(inv)
+  - var subtotal = inv.items.reduce(function (sum, item) { return sum + item.amount; }, 0)
+  - var tax = subtotal * inv.taxRate / 100
+  .invoice-stack
+    article.invoice(aria-label=`Sample invoice ${inv.number}`)
+      header.invoice-head
+        p.invoice-kind Invoice
+        p.invoice-number= inv.number
+      dl.invoice-parties
+        div
+          dt From
+          dd= inv.from
+        div
+          dt Bill to
+          dd= inv.to
+        div
+          dt Issued
+          dd= inv.issued
+        div
+          dt Due
+          dd= inv.due
+      table.invoice-items
+        thead
+          tr
+            th(scope="col") Item
+            th(scope="col") Qty
+            th(scope="col") Amount
+        tbody
+          each item in inv.items
+            tr
+              td= item.name
+              td= item.qty
+              td= money(item.amount)
+        tfoot
+          tr
+            th(scope="row" colspan="2") Subtotal
+            td= money(subtotal)
+          tr
+            th(scope="row" colspan="2") Tax #{inv.taxRate}%
+            td= money(tax)
+          tr.invoice-total
+            th(scope="row" colspan="2") Total due
+            td= money(subtotal + tax)
+      if inv.paid
+        p.invoice-stamp
+          | Paid
+          small= inv.paid
 
-//- -----------
-  - Modal (content is copied into the popup by scripts.js)
+//- -----------------------------------------------------------------------
+  Pricing plan. plan: { name, summary, price: { monthly, yearly }, features, cta, featured }
 
-mixin modal(id, title)
-  .modal-wrapper(id=id)
-    .terms-wrapper
-      .modal-header
-        p.heading-secondary Lorem ipsum dolor sit amet consectetur adipisicing elit.
-      .modal-body
-        h3.heading-secondary= title
-        block
+mixin plan(plan, period)
+  - var price = plan.price[period]
+  article.plan(class=plan.featured ? 'is-featured' : '')
+    h3.plan-name= plan.name
+    p.plan-price
+      strong= '$' + price
+      = ' '
+      span= price === 0 ? 'forever' : (period === 'monthly' ? 'per month' : 'per year')
+    p.plan-summary= plan.summary
+    ul.plan-list
+      each feature in plan.features
+        li
+          +icon('check')
+          span= feature
+    button.button(type="button" class=plan.featured ? '' : 'is-secondary' data-dialog="signup")= plan.cta
+
+//- -----------------------------------------------------------------------
+  Form field. type: text | email | tel | select | textarea. `attrs` go on the control.
+
+mixin field(id, label, type, options)
+  - var opts = options || {}
+  .field
+    label(for=id)= label
+    if type === 'select'
+      select.input(id=id name=opts.name || id aria-describedby=opts.hint ? `${id}-hint` : false)&attributes(opts.attrs || {})
+        each option in opts.choices
+          option(value=option.value)= option.label
+    else if type === 'textarea'
+      textarea.input(id=id name=opts.name || id rows="5" aria-describedby=opts.hint ? `${id}-hint` : false)&attributes(opts.attrs || {})
+    else
+      input.input(id=id type=type name=opts.name || id aria-describedby=opts.hint ? `${id}-hint` : false)&attributes(opts.attrs || {})
+    if opts.hint
+      p.field-hint(id=`${id}-hint`)= opts.hint

@@ -1,115 +1,52 @@
-@charset "utf-8"
+// Global typography and helpers.
+h1,
+h2,
+h3
+  font-weight: 800
+  letter-spacing: -0.02em
 
-*,
-*:before,
-*:after
-  box-sizing: border-box
+h2
+  font-size: var(--text-2xl)
 
-*
-  outline: none
+h3
+  font-size: var(--text-lg)
+  font-weight: 700
+  letter-spacing: -0.01em
 
-body *
-  max-height: 99999em
+a
+  color: var(--c-pen)
+  text-underline-offset: 0.2em
 
-img
-  display: inline-block
-  vertical-align: middle
-  max-width: 100%
+  &:hover
+    color: var(--c-pen-hover)
 
-input,
-label,
-select,
-button,
-textarea
-  margin: 0
-  border: 0
-  padding: 0
-  display: inline-block
-  vertical-align: middle
-  white-space: normal
-  background: none
-  font: inherit
-  line-height: 1
+code
+  font-family: var(--font-mono)
+  font-size: 0.875em
 
-input:focus,
-button:focus,
-select:focus
-  outline: 0
+*:focus-visible
+  outline: 3px solid var(--c-pen)
+  outline-offset: 3px
 
-input[type=search]
-  -webkit-appearance: textfield
+.container
+  inline-size: min(100% - 2 * var(--space-m), var(--container))
+  margin-inline: auto
 
-::-webkit-search-decoration
-  display: none
+.skip-link
+  position: absolute
+  inset-block-start: var(--space-s)
+  inset-inline-start: var(--space-s)
+  z-index: 100
+  padding: var(--space-xs) var(--space-s)
+  border-radius: var(--radius-s)
+  background: var(--c-pen)
+  color: var(--c-on-pen)
+  translate: 0 -200%
 
-input[type=text]::-ms-clear
-  display: none
-  width: 0
-  height: 0
+  &:focus
+    translate: 0 0
 
-input[type=text]::-ms-reveal
-  display: none
-  width: 0
-  height: 0
-
-select::-ms-expand
-  display: none
-
-select
-  cursor:     pointer
-  word-wrap:  normal
-  background:
-    repeat:   no-repeat
-    position: calc(100% - 8px) 50%
-    size:     18px
-    image:    url("../assets/icons/icon-chevron-down-solid.svg")
-  
-  &:invalid
-    color: $placeholder
-
-  option
-    color: currentColor
-
-  option[value=""][disabled]
-    display: none
-
-textarea
-  resize: none
-  overflow: auto
-  white-space: pre-line
-
-/* PRINTING -----------------------------------------------*/
-
-@media print
-  body
-    -webkit-print-color-adjust: exact
-  html,
-  body
-    margin: 0
-  @page
-    margin: 0
-  @page :left
-    margin: 0
-  @page :right
-    margin: 0
-  @page :first
-    margin-top: 0
-
-  .wow
-    visibility: visible !important
-
-/* GENERAL -----------------------------------------------*/
-html
-  font-size:    10px
-body
-  color:        $base-font-color
-  font:
-    family:     $base-font-family
-    size:       $base-font-size
-    weight:     $base-font-weight
-  line-height:  $base-line-height
-  -webkit-text-size-adjust: none
-  -moz-text-size-adjust: none
-  -ms-text-size-adjust: none
-  background: 
-    color: $base-bg-color
+.icon
+  flex: none
+  inline-size: 1.25em
+  block-size: 1.25em

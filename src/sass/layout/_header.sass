@@ -1,0 +1,103 @@
+// Sticky header. Below 56em the nav becomes a panel opened by .nav-toggle (js/modules/nav.js).
+.site-header
+  position: sticky
+  inset-block-start: 0
+  z-index: 50
+  border-block-end: 1px solid var(--c-line)
+  background: color-mix(in srgb, var(--c-canvas) 88%, transparent)
+  backdrop-filter: blur(12px)
+
+.site-header-inner
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: var(--space-m)
+  min-block-size: var(--header-h)
+
+.wordmark
+  display: inline-flex
+  align-items: center
+  gap: 0.4em
+  color: var(--c-ink)
+  font-size: 1.375rem
+  font-weight: 800
+  letter-spacing: -0.03em
+  text-decoration: none
+
+  &:hover
+    color: var(--c-ink)
+
+  .icon
+    inline-size: 1.4em
+    block-size: 1.4em
+    color: var(--c-pen)
+
+.nav-toggle
+  margin-inline-start: auto
+
+  &[aria-expanded="true"] .icon-menu,
+  &[aria-expanded="false"] .icon-close
+    display: none
+
+  .no-js &
+    display: none
+
+.site-nav
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: var(--space-s) var(--space-m)
+
+  ul
+    display: flex
+    flex-wrap: wrap
+    gap: var(--space-xs) var(--space-m)
+    padding: 0
+    list-style: none
+
+  a
+    color: var(--c-ink)
+    font-weight: 600
+    text-decoration: none
+
+    &:hover,
+    &[aria-current="page"]
+      color: var(--c-pen)
+
+  // Without JS the links simply wrap onto their own row.
+  .no-js &
+    flex-basis: 100%
+    padding-block-end: var(--space-s)
+
+  @media (width < 56em)
+    .js &
+      position: absolute
+      inset-block-start: 100%
+      inset-inline: 0
+      flex-direction: column
+      align-items: stretch
+      padding: var(--space-m)
+      border-block-end: 1px solid var(--c-line)
+      background: var(--c-paper)
+
+      ul
+        flex-direction: column
+
+      a
+        display: block
+        padding-block: 0.35rem
+
+    .js &:not(.is-open)
+      display: none
+
+  @media (width >= 56em)
+    margin-inline-start: auto
+
+    .no-js &
+      flex-basis: auto
+      padding: 0
+
+// Scoped to the header so it wins over the later .icon-button display rule.
+@media (width >= 56em)
+  .site-header .nav-toggle
+    display: none

@@ -4,44 +4,45 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Static HTML site template built with Grunt. Layout:
+Static site template: Pug + Sass (indented syntax) + vanilla ES modules, built with Grunt. The demo content is a landing page for an invoicing app branded "DatVT" (clients, quotes and figures are fictional) (`index`), plus a page that shows each component (`components`).
 
-- `src/` — sources (Pug, Sass, JS, images, data). Edit only here.
-- `dist/` — build output. Generated; `clean` deletes the whole folder on every `build`.
-- Repo root — config only (`Gruntfile.js`, `package.json`, lint/prettier rc files).
+- `src/`: sources. Edit only here.
+- `dist/`: build output (gitignored). `clean` wipes it on every build.
+- Repo root: config only (`Gruntfile.js`, `package.json`, `eslint.config.mjs`, `stylelint.config.mjs`, `.htmlvalidate.json`).
 
 ## Commands
 
-Run from the repo root:
-
 ```sh
 npm install
-npm run build      # grunt build: clean, pug, sass, copy, prettier, imagemin → dist/
-npm run dev        # grunt: build + lint, then BrowserSync (serves dist/) + watch
-npx grunt quick    # faster loop: pug, sass, copy:js, prettier, eslint, BrowserSync + watch
-npm run lint       # validation + htmllint + csslint + eslint
-npx grunt pug      # any single task: sass, eslint, compress, ...
+npm run dev     # grunt: build, then BrowserSync on http://localhost:3000 with watch
+npm run build   # grunt build: clean, pug, sass, copy → dist/
+npm run lint    # build, then eslint (src/js, Gruntfile) + stylelint (dist/css) + html-validate (dist/**/*.html)
+npx grunt pug   # run one task: sass, copy, ...
 ```
 
-- No tests.
-- Sass is Dart Sass via `grunt-sass` + the `sass` npm package (no Ruby needed). Partials still use `@import`; the deprecation warning is silenced in the Gruntfile.
-- `validation` uploads the built HTML to the online W3C validator. Run `npx grunt htmllint csslint eslint` to lint offline.
-- `eslint` lints `src/js` and only reports (no auto-fix).
-- `imagemin` needs the gifsicle/jpegtran/optipng binaries; npm may block their postinstall scripts (`npm approve-scripts`). It is a no-op while there are no PNG/JPG/GIF files. SVGs go through `copy:svg`.
-- `compress` zips `src/sass` to `compress/sass.zip` (gitignored).
+No tests. Node >= 22.
 
 ## Architecture
 
-- **Pug** (`src/pug/`): every `.pug` outside `_layouts/`, `_parts/`, `_mixins/` becomes `dist/<same path>.html`. Pages `extends` `_layouts/default.pug`, set `title`, `description`, `keywords`, `pageID` in `block vars`, and put content in `block container`.
-  - `path` (relative link back to the dist root: `.` or `..`) is **computed by the Gruntfile** from each page's output location. Never set it in a page. Build URLs as `path + '/css/...'`.
-  - `nav` (menu items) comes from `src/data/navigation.json`, passed in by the Gruntfile. Links there are root-relative (`/sample/tabs.html`) and get prefixed with `path`.
-  - Page-specific CSS/JS: `block append styles` / `block append scripts` (see `sample/slick.pug`, which loads Slick from cdnjs). Scripts appended there load before `scripts.js`.
-  - Mixins in `_mixins/_all.pug`: `lorem`, `breadcrumb`, `keyvisual`, `heading_primary/secondary`, `accordion`, `card`, `tabs` (needs a per-page unique `prefix` for ids), `modal`. The heading and keyvisual mixins print with `!=` (unescaped). Only pass trusted strings.
-- **Sass** (`src/sass/`, indented syntax): only top-level `*.sass` files compile. `styles.sass` imports `_settings.sass` (fonts, colors, `$colors` map), then `base/`, `utilities/`, `animation/`, `parts/`, `content/`, `forms/`, `components/`. Loop over maps with `@each $name, $value in $map`. Fonts in `src/sass/fonts/` are copied to `dist/css/fonts/`.
-- **JS** (`src/js/scripts.js`): one jQuery file with an `app` namespace; `app.init` calls each feature (tabs, modal, accordion, equal-height, slick, back-to-top, header/nav). Mobile breakpoint `spBreak = 767`. ESLint targets ES5 script mode.
-- CDN libraries are loaded in the layout: Bootstrap 4.6 grid CSS, jQuery 3.7.1 and Google Fonts (Nunito). They are not installed through npm.
+- **Pug** (`src/pug/`): each `.pug` outside a `_folder/` becomes `dist/<path>.html`.
+  - Pages `extends _layouts/default`, set `title`, `description`, `pageID` in `block vars`, and put content in `block content`. Extra head tags go in `block styles` / `block scripts`.
+  - The Gruntfile passes two locals to every page: `path` (relative link back to `dist/`, computed from the output location; never set it by hand) and `nav` (from `src/data/navigation.json`). In the nav data, `#hash` links target sections of the home page and are rewritten to `./#hash` on other pages.
+  - The layout includes `_mixins/_all.pug` **after** `doctype html`. If it came first, Pug would render XHTML (`required="required"`, `<input/>`) and html-validate would fail.
+  - Mixins: `icon`, `wordmark`, `tab-list`/`tab-panel`, `accordion`, `dialog`, `carousel`/`quote`, `invoice`, `plan`, `field`. Each has a partial in `src/sass/components/`.
+  - `_parts/`: `header` (also defines the `nav-links` mixin that the footer uses), `footer`, `signup` (the shared `<dialog id="signup">` that every `data-dialog="signup"` button opens).
+- **Sass** (`src/sass/`): `styles.sass` is the only entry and uses the module system (`@use`, no `@import`).
+  - Design tokens are CSS custom properties in `base/_tokens.sass`. Colours use `light-dark()`, so dark mode follows the OS with no extra CSS.
+  - Use media range syntax (`@media (width >= 56em)`), logical properties and CSS nesting through Sass.
+  - The `.invoice` and `.cta` blocks force `color-scheme: light`.
+  - Folders: `base/`, `layout/`, `components/`, `pages/`.
+  - Dart Sass rewrites colour functions it can parse (e.g. `rgb(… / 55%)` becomes `rgba()`, which stylelint rejects). Put such values in a custom property in `_tokens.sass`.
+- **JS** (`src/js/`): `main.js` is loaded as `type="module"` and imports one module per feature from `modules/` (nav, tabs, dialog, carousel, demo-form). Each module finds its own markup through a `data-*` hook and does nothing if the markup is absent. No build step and no jQuery.
+  - The layout swaps `html.no-js` to `.js` with an inline script. Styles scoped to `.no-js` keep tabs, the carousel and the nav usable without JS.
+  - Native elements carry most of the behaviour: `<dialog>` + `showModal()`, `<details name>` for exclusive accordions, CSS scroll-snap for the carousel, `:user-invalid` for form errors.
+  - `form[data-demo-form]` is demo-only. It has no backend, so on submit it shows the `.form-success` element that follows the form.
+- **Assets**: `src/img/icons.svg` is an SVG sprite used through `+icon(name)`, next to `favicon.svg`. `copy` copies `js/`, `img/` and `fonts/` into `dist/` unchanged. Google Fonts (Schibsted Grotesk) loads from the CDN.
 
-## Config notes
+## Lint notes
 
-- `.gitignore` ignores `*.json` except `package.json` and `src/data/*.json` (so `package-lock.json` is not committed).
-- `.htmllintrc` and `.csslintrc` are read by the Gruntfile. Known htmllint hits: SVG `viewBox` in `demo.pug` and the `mw_wp_form` classes in `form.pug`, which mirror the WordPress MW WP Form plugin markup on purpose.
+- stylelint lints the compiled CSS in `dist/` because it cannot parse indented `.sass`. Whitespace and quote rules, plus `no-descending-specificity`, are turned off in `stylelint.config.mjs`.
+- `eslint.config.mjs` uses flat config: browser ES modules for `src/js`, CommonJS/Node for `Gruntfile.js`.

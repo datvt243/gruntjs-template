@@ -1,0 +1,38 @@
+.site-footer
+  padding-block: var(--space-l)
+  border-block-start: 1px solid var(--c-line)
+  color: var(--c-ink-soft)
+
+  a:not(.wordmark)
+    color: inherit
+
+    &:hover
+      color: var(--c-ink)
+
+  ul
+    display: flex
+    flex-wrap: wrap
+    gap: var(--space-xs) var(--space-m)
+    padding: 0
+    list-style: none
+
+.site-footer-inner
+  display: grid
+  gap: var(--space-l)
+
+  @media (width >= 48em)
+    grid-template-columns: 1fr auto
+
+.site-footer-brand p
+  max-inline-size: 40ch
+  margin-block-start: var(--space-xs)
+
+.site-footer-legal
+  display: flex
+  flex-wrap: wrap
+  justify-content: space-between
+  gap: var(--space-s)
+  grid-column: 1 / -1
+  padding-block-start: var(--space-m)
+  border-block-start: 1px solid var(--c-line)
+  font-size: var(--text-sm)
